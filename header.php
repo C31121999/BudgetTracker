@@ -96,6 +96,23 @@ $accountItems = [
                 </div>
 
                 <div class="topbar-actions">
+                    <?php
+                    $currentReq = basename($_SERVER['PHP_SELF'] ?? 'dashboard.php');
+                    if (!empty($_SERVER['QUERY_STRING'])) {
+                        $currentReq .= '?' . $_SERVER['QUERY_STRING'];
+                    }
+                    ?>
+                    <form method="POST" action="update_currency.php" class="currency-switcher-form" title="Change display currency">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="return_to" value="<?php echo e($currentReq); ?>">
+                        <select name="currency" class="currency-select" aria-label="Change currency" onchange="this.form.submit()">
+                            <?php foreach (currency_options() as $code => $label): ?>
+                                <option value="<?php echo e($code); ?>" <?php echo strtoupper($user['currency'] ?? 'USD') === $code ? 'selected' : ''; ?>>
+                                    <?php echo e($code . ' (' . trim(currency_symbol($code)) . ')'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </form>
                     <button type="button" class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">
                         <span class="theme-icon-sun"><?php echo render_icon('sun', 18); ?></span>
                         <span class="theme-icon-moon"><?php echo render_icon('moon', 18); ?></span>
